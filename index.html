@@ -1,0 +1,2125 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lumen &amp; Petal — Private E2E Ephemeral Chat</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       LIQUID GLASS DESIGN SYSTEM — LIGHT YELLOW & LIGHT PINK
+       ============================================================ */
+    :root {
+      --text-primary: #3D2C35;
+      --text-secondary: #7A5C6B;
+      --text-muted: #9E7F8F;
+      --yellow-100: #FEF9C3;
+      --yellow-200: #FEF08A;
+      --yellow-300: #FDE047;
+      --pink-100: #FCE7F3;
+      --pink-200: #FBCFE8;
+      --pink-300: #F9A8D4;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-primary);
+      overflow: hidden;
+      background: linear-gradient(135deg, #FFFDF2 0%, #FFF5FA 48%, #FEFCE8 100%);
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Animated Dreamy Floating Radial Orbs Background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(254, 240, 138, 0.58) 0%, transparent 52%),
+        radial-gradient(circle at 84% 18%, rgba(251, 207, 232, 0.68) 0%, transparent 50%),
+        radial-gradient(circle at 78% 86%, rgba(254, 249, 195, 0.78) 0%, transparent 56%),
+        radial-gradient(circle at 18% 82%, rgba(249, 168, 212, 0.48) 0%, transparent 52%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(66px);
+      opacity: 0.78;
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 46vw;
+      height: 46vw;
+      max-width: 540px;
+      max-height: 540px;
+      min-width: 260px;
+      min-height: 260px;
+      top: -12%;
+      left: -8%;
+      background: radial-gradient(circle, #FDE047 0%, #FEF08A 55%, rgba(254, 249, 195, 0) 100%);
+      animation: driftA 21s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 50vw;
+      height: 50vw;
+      max-width: 580px;
+      max-height: 580px;
+      min-width: 280px;
+      min-height: 280px;
+      top: -8%;
+      right: -12%;
+      background: radial-gradient(circle, #F9A8D4 0%, #FBCFE8 55%, rgba(252, 231, 243, 0) 100%);
+      animation: driftB 24s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 44vw;
+      height: 44vw;
+      max-width: 520px;
+      max-height: 520px;
+      min-width: 250px;
+      min-height: 250px;
+      bottom: -15%;
+      left: 12%;
+      background: radial-gradient(circle, #FBCFE8 0%, #FCE7F3 60%, rgba(252, 231, 243, 0) 100%);
+      animation: driftC 22s ease-in-out infinite alternate;
+    }
+
+    .orb-4 {
+      width: 42vw;
+      height: 42vw;
+      max-width: 500px;
+      max-height: 500px;
+      min-width: 240px;
+      min-height: 240px;
+      bottom: -12%;
+      right: 6%;
+      background: radial-gradient(circle, #FEF08A 0%, #FEF9C3 60%, rgba(254, 249, 195, 0) 100%);
+      animation: driftD 19s ease-in-out infinite alternate;
+    }
+
+    @keyframes driftA {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(8vw, 7vh) scale(1.12); }
+    }
+    @keyframes driftB {
+      0% { transform: translate(0, 0) scale(1.04); }
+      100% { transform: translate(-7vw, 9vh) scale(0.95); }
+    }
+    @keyframes driftC {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(9vw, -8vh) scale(1.1); }
+    }
+    @keyframes driftD {
+      0% { transform: translate(0, 0) scale(0.96); }
+      100% { transform: translate(-8vw, -6vh) scale(1.08); }
+    }
+
+    /* Core Liquid Glass Surfaces */
+    .liquid-glass {
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.64) 0%,
+        rgba(255, 252, 246, 0.40) 55%,
+        rgba(255, 247, 252, 0.50) 100%
+      );
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        0 14px 40px -10px rgba(214, 128, 168, 0.18),
+        0 6px 18px -6px rgba(234, 179, 8, 0.12),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.94),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.38);
+    }
+
+    .liquid-glass-strong {
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.80) 0%,
+        rgba(255, 252, 246, 0.60) 100%
+      );
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 20px 52px -12px rgba(196, 118, 156, 0.22),
+        0 8px 22px -6px rgba(234, 179, 8, 0.15),
+        inset 0 2px 1.5px rgba(255, 255, 255, 0.96);
+    }
+
+    .liquid-input {
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow:
+        inset 0 2px 5px rgba(168, 120, 145, 0.08),
+        0 1px 0 rgba(255, 255, 255, 0.84);
+      transition: all 0.2s ease;
+    }
+
+    .liquid-input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.84);
+      border-color: rgba(249, 168, 212, 0.95);
+      box-shadow:
+        0 0 0 3px rgba(251, 207, 232, 0.48),
+        inset 0 1px 3px rgba(168, 120, 145, 0.06);
+    }
+
+    .liquid-btn-primary {
+      background: linear-gradient(135deg, #FEF08A 0%, #FBCFE8 55%, #F9A8D4 100%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      color: var(--text-primary);
+      box-shadow:
+        0 8px 22px -6px rgba(244, 114, 182, 0.34),
+        0 4px 12px -4px rgba(250, 204, 21, 0.28),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.9);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .liquid-btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+      box-shadow:
+        0 12px 26px -6px rgba(244, 114, 182, 0.42),
+        0 6px 14px -4px rgba(250, 204, 21, 0.34),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95);
+    }
+
+    .liquid-btn-primary:active {
+      transform: translateY(0.5px) scale(0.985);
+    }
+
+    .liquid-pill-btn {
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow:
+        0 4px 12px -4px rgba(190, 120, 155, 0.14),
+        inset 0 1px 1px rgba(255, 255, 255, 0.92);
+      transition: all 0.16s ease;
+    }
+
+    .liquid-pill-btn:hover {
+      background: rgba(255, 255, 255, 0.86);
+      transform: translateY(-0.5px);
+    }
+
+    .liquid-pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Message Bubbles — Sender (Light Yellow Glass) & Partner (Light Pink Glass) */
+    .bubble-self {
+      background: linear-gradient(
+        135deg,
+        rgba(254, 249, 195, 0.84) 0%,
+        rgba(254, 240, 138, 0.64) 100%
+      );
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 10px 24px -8px rgba(202, 138, 4, 0.2),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.94);
+    }
+
+    .bubble-partner {
+      background: linear-gradient(
+        135deg,
+        rgba(252, 231, 243, 0.88) 0%,
+        rgba(251, 207, 232, 0.66) 100%
+      );
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 10px 26px -8px rgba(219, 39, 119, 0.18),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.94);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .bubble-partner:hover {
+      border-color: rgba(255, 255, 255, 0.98);
+      box-shadow:
+        0 12px 28px -8px rgba(219, 39, 119, 0.25),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.98);
+    }
+
+    .bubble-error {
+      background: linear-gradient(
+        135deg,
+        rgba(255, 241, 242, 0.80) 0%,
+        rgba(254, 226, 226, 0.68) 100%
+      );
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px dashed rgba(225, 29, 72, 0.35);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85);
+    }
+
+    /* Liquid-Glass Progress Bar along the bottom of incoming unread bubbles */
+    .read-progress-track {
+      height: 4px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.45);
+      overflow: hidden;
+    }
+
+    .read-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #FDE047 0%, #F9A8D4 65%, #F472B6 100%);
+      box-shadow: 0 0 10px rgba(249, 168, 212, 0.85);
+      transform-origin: left center;
+      transition: opacity 0.2s ease;
+    }
+
+    /* Spring-In & Frosted-Dissolve Exit Animations */
+    @keyframes bubbleSpringIn {
+      0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.92);
+        filter: blur(4px);
+      }
+      65% {
+        opacity: 1;
+        transform: translateY(-2px) scale(1.015);
+        filter: blur(0);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    .animate-spring-in {
+      animation: bubbleSpringIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes frostedDissolve {
+      0% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        filter: blur(0px);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.92) translateY(-10px);
+        filter: blur(10px);
+      }
+    }
+
+    .animate-dissolve {
+      animation: frostedDissolve 0.48s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+      pointer-events: none;
+    }
+
+    @keyframes softPulse {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+
+    .pulse-dot {
+      animation: softPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes typingDot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    .typing-dot {
+      animation: typingDot 1.2s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.18s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.36s; }
+
+    /* Custom Glass Scrollbar */
+    .glass-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .glass-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .glass-scroll::-webkit-scrollbar-thumb {
+      background: rgba(185, 138, 162, 0.28);
+      border-radius: 9999px;
+    }
+    .glass-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(185, 138, 162, 0.48);
+    }
+
+    .app-shell {
+      height: 100dvh;
+      width: 100vw;
+      position: relative;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+  <!-- Dreamy Animated Light Yellow & Light Pink Orbs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+
+  <!-- Main Application Shell -->
+  <div class="app-shell flex flex-col items-center justify-center p-2 sm:p-4 md:p-6">
+
+    <!-- ============================================================
+         VIEW 1: GOOGLE SIGN-IN CARD
+         ============================================================ -->
+    <section id="authView" class="w-full max-w-md liquid-glass-strong rounded-[2rem] p-6 sm:p-8 text-center transition-all duration-300">
+      <div class="w-16 h-16 mx-auto rounded-full liquid-btn-primary flex items-center justify-center mb-4 shadow-md">
+        <svg class="w-8 h-8 text-[#3D2C35]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#3D2C35]">Lumen &amp; Petal</h1>
+      <p class="text-xs sm:text-sm text-[#7A5C6B] mt-1.5 font-medium">
+        Private two-person E2E encrypted sanctuary
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-1.5 mt-3.5 mb-6">
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FEF9C3]/85 border border-white/85 text-[#6B5416]">
+          Google Sign-In
+        </span>
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FCE7F3]/85 border border-white/85 text-[#8B3A62]">
+          AES-256-GCM
+        </span>
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/70 border border-white/85 text-[#5D4351]">
+          Unread-Only
+        </span>
+      </div>
+
+      <!-- Mode / Connection Status Pill -->
+      <div id="relayStatusBanner" class="mb-5 px-3.5 py-2 rounded-2xl text-xs flex items-center justify-center gap-2 bg-white/55 border border-white/80 text-[#7A5C6B]">
+        <span id="relayStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="relayStatusText">Initializing secure relay...</span>
+      </div>
+
+      <!-- Google Sign-In Button -->
+      <button
+        id="googleSignInBtn"
+        type="button"
+        class="w-full liquid-btn-primary rounded-full py-3.5 px-5 font-semibold text-sm flex items-center justify-center gap-3 shadow-md"
+      >
+        <span class="w-6 h-6 rounded-full bg-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M12 5.04c1.94 0 3.51.68 4.75 1.81l3.51-3.51C18.13 1.38 15.32 0 12 0 7.31 0 3.25 2.69 1.28 6.61l4.09 3.17C6.35 6.95 8.95 5.04 12 5.04z"/>
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.71 2.88c2.16-2 3.71-4.94 3.71-8.7z"/>
+            <path fill="#FBBC05" d="M5.37 14.22c-.24-.71-.37-1.47-.37-2.22s.13-1.51.37-2.22L1.28 6.61C.47 8.24 0 10.06 0 12s.47 3.76 1.28 5.39l4.09-3.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.71-2.88c-1.08.72-2.45 1.16-4.22 1.16-3.05 0-5.65-1.91-6.63-4.65l-4.09 3.17C3.25 21.31 7.31 24 12 24z"/>
+          </svg>
+        </span>
+        <span id="googleSignInBtnText">Sign in with Google</span>
+      </button>
+
+      <!-- Demo Profile Picker (Only shown in Local Preview Fallback Mode) -->
+      <div id="demoAuthBox" class="hidden mt-4 pt-4 border-t border-white/60 text-left">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#8B3A62] text-center mb-2.5">
+          Local Preview Mode — Test Two-Tab Chat
+        </p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-demo-user="partnerA" class="demo-login-btn liquid-pill-btn rounded-2xl p-2.5 text-center">
+            <div class="text-lg">💛</div>
+            <div class="text-xs font-bold text-[#3D2C35] mt-0.5">Sign in as You</div>
+            <div class="text-[10px] text-[#7A5C6B] truncate">you@gmail.com</div>
+          </button>
+          <button type="button" data-demo-user="partnerB" class="demo-login-btn liquid-pill-btn rounded-2xl p-2.5 text-center">
+            <div class="text-lg">🩷</div>
+            <div class="text-xs font-bold text-[#3D2C35] mt-0.5">Sign in as Partner</div>
+            <div class="text-[10px] text-[#7A5C6B] truncate">partner@gmail.com</div>
+          </button>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-[#8E707F] mt-4 leading-relaxed">
+        Zero message history. Sign in with Google and enter your shared room code &amp; passphrase.
+      </p>
+    </section>
+
+    <!-- ============================================================
+         VIEW 2: ROOM & PASSPHRASE ENTRY CARD (AFTER GOOGLE SIGN-IN)
+         ============================================================ -->
+    <section id="entryView" class="hidden w-full max-w-md liquid-glass-strong rounded-[2rem] p-6 sm:p-8 transition-all duration-300">
+      <!-- Signed-in User Bar -->
+      <div class="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-white/65">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img
+            id="entryUserAvatar"
+            src=""
+            alt="User avatar"
+            class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm shrink-0 bg-[#FCE7F3]"
+          />
+          <div class="min-w-0">
+            <div id="entryUserName" class="text-sm font-bold text-[#3D2C35] truncate">Signed In</div>
+            <div id="entryUserEmail" class="text-[11px] text-[#7A5C6B] truncate">user@gmail.com</div>
+          </div>
+        </div>
+        <button
+          id="entrySignOutBtn"
+          type="button"
+          class="px-3 py-1.5 rounded-full liquid-pill-btn text-xs font-semibold text-[#8B3A62] shrink-0"
+        >
+          Sign Out
+        </button>
+      </div>
+
+      <!-- Entry Form -->
+      <form id="entryForm" class="space-y-4" autocomplete="off">
+        <!-- Display Name (pre-filled from Google) -->
+        <div>
+          <label for="displayNameInput" class="block text-xs font-semibold uppercase tracking-wider text-[#7A5C6B] mb-1.5 ml-2">
+            Chat Display Name
+          </label>
+          <input
+            id="displayNameInput"
+            type="text"
+            required
+            maxlength="28"
+            placeholder="Your name in chat"
+            class="w-full liquid-input rounded-full px-4 py-3 text-sm text-[#3D2C35] placeholder-[#A88C9B]"
+          />
+        </div>
+
+        <!-- Room Code -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5 px-2">
+            <label for="roomCodeInput" class="text-xs font-semibold uppercase tracking-wider text-[#7A5C6B]">
+              Room Code
+            </label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="generateRoomBtn" class="text-[11px] font-semibold px-2.5 py-1 rounded-full liquid-pill-btn text-[#6B5416]">
+                ✨ New
+              </button>
+              <button type="button" id="copyRoomBtn" class="text-[11px] font-semibold px-2.5 py-1 rounded-full liquid-pill-btn text-[#8B3A62]">
+                📋 Copy
+              </button>
+            </div>
+          </div>
+          <input
+            id="roomCodeInput"
+            type="text"
+            required
+            minlength="6"
+            maxlength="32"
+            placeholder="e.g., PETAL-GLOW-4821"
+            class="w-full liquid-input rounded-full px-4 py-3 text-sm font-mono-code uppercase tracking-wider text-[#3D2C35] placeholder-[#A88C9B]"
+          />
+        </div>
+
+        <!-- Shared Secret Passphrase -->
+        <div>
+          <label for="passphraseInput" class="block text-xs font-semibold uppercase tracking-wider text-[#7A5C6B] mb-1.5 ml-2">
+            Shared Secret Passphrase
+          </label>
+          <div class="relative">
+            <input
+              id="passphraseInput"
+              type="password"
+              required
+              minlength="4"
+              placeholder="Only the two of you know this"
+              class="w-full liquid-input rounded-full pl-4 pr-12 py-3 text-sm text-[#3D2C35] placeholder-[#A88C9B]"
+            />
+            <button
+              type="button"
+              id="togglePassBtn"
+              aria-label="Toggle passphrase visibility"
+              class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center text-[#7A5C6B] hover:bg-white/60 transition"
+            >
+              <svg id="eyeOpenIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg id="eyeClosedIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
+          <p class="text-[11px] text-[#8E707F] mt-1.5 ml-2 leading-relaxed">
+            Derived locally via PBKDF2 (100,000 rounds). Messages vanish forever once read.
+          </p>
+        </div>
+
+        <button
+          type="submit"
+          id="enterRoomBtn"
+          class="w-full liquid-btn-primary rounded-full py-3.5 px-6 font-semibold text-sm flex items-center justify-center gap-2 mt-2"
+        >
+          <span>Unlock &amp; Enter Sanctuary</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- ============================================================
+         VIEW 4: LIVE UNREAD-ONLY EPHEMERAL CHAT ROOM
+         ============================================================ -->
+    <main id="chatView" class="hidden w-full max-w-4xl h-full flex flex-col gap-2.5 sm:gap-3">
+
+      <!-- TOP LIQUID GLASS HEADER -->
+      <header class="liquid-glass rounded-[1.75rem] px-3.5 py-2.5 sm:px-5 sm:py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <!-- Left: User Avatar + Room Identity + Partner Presence -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img
+            id="headerUserAvatar"
+            src=""
+            alt="Your avatar"
+            class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm shrink-0 bg-[#FEF9C3]"
+          />
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h2 id="headerRoomName" class="text-sm sm:text-base font-bold text-[#3D2C35] truncate font-mono-code">ROOM</h2>
+              <button
+                id="copyRoomHeaderBtn"
+                type="button"
+                class="text-[11px] px-2 py-0.5 rounded-full liquid-pill-btn text-[#7A5C6B] shrink-0"
+                title="Copy Room Code"
+              >
+                Copy
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs text-[#7A5C6B]">
+              <span id="partnerDot" class="w-2 h-2 rounded-full bg-[#D8B4C4] transition-colors"></span>
+              <span id="partnerStatusText" class="truncate">Waiting for partner...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Verify E2E, Read Mode Selector, Wipe, Leave, Sign Out -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <!-- Verify E2E Pill -->
+          <button
+            id="verifyE2EBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-gradient-to-r from-[#FEF9C3]/90 to-[#FCE7F3]/90 border border-white/90 text-[#5D4351] shadow-sm hover:brightness-105 transition flex items-center gap-1.5"
+            title="Inspect raw encrypted payloads and deletion status"
+          >
+            <svg class="w-3.5 h-3.5 text-[#9A6B2F]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            <span>Verify E2E</span>
+          </button>
+
+          <!-- Read Mode Selector: Auto 6s / Auto 12s / Tap Only -->
+          <div class="flex items-center rounded-full bg-white/55 border border-white/80 p-0.5 text-[11px] font-semibold shadow-sm" role="group" aria-label="Read vanish mode">
+            <button type="button" data-readmode="6" class="readmode-opt px-2.5 py-1 rounded-full transition bg-white/95 text-[#3D2C35] shadow-sm">
+              Auto 6s
+            </button>
+            <button type="button" data-readmode="12" class="readmode-opt px-2.5 py-1 rounded-full transition text-[#7A5C6B] hover:text-[#3D2C35]">
+              Auto 12s
+            </button>
+            <button type="button" data-readmode="0" class="readmode-opt px-2.5 py-1 rounded-full transition text-[#7A5C6B] hover:text-[#3D2C35]">
+              Tap Only
+            </button>
+          </div>
+
+          <!-- Wipe Room -->
+          <button
+            id="wipeChatBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-full liquid-pill-btn text-xs font-semibold text-[#9D3B67]"
+            title="Immediately purge all unread docs in this room"
+          >
+            Wipe
+          </button>
+
+          <!-- Leave Room -->
+          <button
+            id="leaveRoomBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-full liquid-pill-btn text-xs font-semibold text-[#5D4351]"
+            title="Leave room and erase local key"
+          >
+            Leave
+          </button>
+
+          <!-- Sign Out -->
+          <button
+            id="headerSignOutBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-full liquid-pill-btn text-xs font-semibold text-[#8B3A62]"
+            title="Sign out of Google account"
+          >
+            Sign Out
+          </button>
+        </div>
+      </header>
+
+      <!-- UNREAD-ONLY MESSAGES CANVAS -->
+      <div class="liquid-glass rounded-[2rem] flex-1 min-h-0 flex flex-col overflow-hidden relative">
+
+        <!-- Unread Counter & Mark All Read Bar -->
+        <div id="unreadBar" class="hidden px-4 py-2.5 border-b border-white/60 bg-gradient-to-r from-[#FCE7F3]/55 via-white/45 to-[#FEF9C3]/55 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#F472B6] pulse-dot"></span>
+            <span id="unreadCountBadge" class="text-xs font-bold text-[#8B3A62]">1 unread</span>
+            <span class="hidden sm:inline text-[11px] text-[#7A5C6B]">
+              • Hold or hover to pause • Tap or reply to vanish
+            </span>
+          </div>
+          <button
+            id="markAllReadBtn"
+            type="button"
+            class="px-3 py-1 rounded-full liquid-pill-btn text-[11px] font-semibold text-[#8B3A62] hover:text-[#3D2C35]"
+          >
+            Mark All Read ✓
+          </button>
+        </div>
+
+        <!-- Scrollable Unread Messages Stack -->
+        <div id="messagesContainer" class="flex-1 overflow-y-auto glass-scroll p-4 sm:p-6 flex flex-col justify-end gap-3">
+          <div id="emptyNotice" class="my-auto flex flex-col items-center justify-center text-center py-8 px-4 transition-opacity duration-300">
+            <div class="liquid-glass-strong rounded-[2rem] px-6 py-6 max-w-sm">
+              <div class="w-12 h-12 mx-auto rounded-full bg-gradient-to-br from-[#FEF9C3] to-[#FCE7F3] border border-white flex items-center justify-center text-xl shadow-sm mb-3">
+                ✨
+              </div>
+              <p class="text-sm sm:text-base font-bold text-[#3D2C35]">
+                All caught up • No messages stored
+              </p>
+              <p class="text-xs text-[#7A5C6B] mt-1.5 leading-relaxed">
+                Only unread messages appear here. The moment a message is read, it dissolves off both screens and is permanently erased from Firebase.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Typing Indicator -->
+        <div id="typingIndicator" class="hidden px-5 pb-3 pt-1 flex items-center gap-2 text-xs text-[#7A5C6B] shrink-0">
+          <div class="bubble-partner rounded-full px-3.5 py-1.5 flex items-center gap-2 pointer-events-none">
+            <span id="typingName" class="font-medium text-[11px]">Partner is typing</span>
+            <span class="flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#B86A8E] typing-dot"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-[#B86A8E] typing-dot"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-[#B86A8E] typing-dot"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLOATING LIQUID GLASS COMPOSER -->
+      <footer class="liquid-glass rounded-[1.75rem] p-2.5 sm:p-3 shrink-0">
+        <!-- Quick Romantic Emoji Row -->
+        <div class="flex items-center justify-between px-2 mb-2">
+          <div class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto">
+            <button type="button" class="emoji-btn w-8 h-8 rounded-full hover:bg-white/65 transition flex items-center justify-center text-base" data-emoji="💛">💛</button>
+            <button type="button" class="emoji-btn w-8 h-8 rounded-full hover:bg-white/65 transition flex items-center justify-center text-base" data-emoji="🩷">🩷</button>
+            <button type="button" class="emoji-btn w-8 h-8 rounded-full hover:bg-white/65 transition flex items-center justify-center text-base" data-emoji="🥰">🥰</button>
+            <button type="button" class="emoji-btn w-8 h-8 rounded-full hover:bg-white/65 transition flex items-center justify-center text-base" data-emoji="✨">✨</button>
+            <button type="button" class="emoji-btn w-8 h-8 rounded-full hover:bg-white/65 transition flex items-center justify-center text-base" data-emoji="🌸">🌸</button>
+            <button type="button" class="emoji-btn w-8 h-8 rounded-full hover:bg-white/65 transition flex items-center justify-center text-base" data-emoji="🌙">🌙</button>
+            <button type="button" class="emoji-btn w-8 h-8 rounded-full hover:bg-white/65 transition flex items-center justify-center text-base" data-emoji="💌">💌</button>
+            <button type="button" class="emoji-btn w-8 h-8 rounded-full hover:bg-white/65 transition flex items-center justify-center text-base" data-emoji="🤍">🤍</button>
+          </div>
+          <span id="signedInFooterLabel" class="hidden sm:inline text-[11px] text-[#8E707F] font-medium">
+            Sending a reply vanishes unread messages
+          </span>
+        </div>
+
+        <!-- Input & Send Row -->
+        <form id="messageForm" class="flex items-center gap-2">
+          <input
+            id="messageInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Write a whisper..."
+            class="flex-1 liquid-input rounded-full px-4 sm:px-5 py-3 text-sm text-[#3D2C35] placeholder-[#9E7F8F]"
+          />
+          <button
+            type="submit"
+            id="sendBtn"
+            class="liquid-btn-primary rounded-full px-5 py-3 text-sm font-semibold flex items-center gap-1.5 shrink-0"
+          >
+            <span class="hidden sm:inline">Send</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            </svg>
+          </button>
+        </form>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ============================================================
+       VERIFY E2E INSPECTOR MODAL
+       ============================================================ -->
+  <div id="e2eInspectorModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-6 bg-[#3D2C35]/20 backdrop-blur-sm">
+    <div class="liquid-glass-strong w-full max-w-2xl max-h-[84dvh] rounded-[2rem] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/60 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-[#3D2C35] flex items-center gap-2">
+            <span>🔐</span>
+            <span>Verify E2E Wire Payload Inspector</span>
+          </h3>
+          <p class="text-xs text-[#7A5C6B] mt-0.5">
+            Live AES-256-GCM ciphertext stored temporarily while unread, and its erasure status once read.
+          </p>
+        </div>
+        <button id="closeInspectorBtn" type="button" class="w-9 h-9 rounded-full liquid-pill-btn flex items-center justify-center text-[#5D4351] font-bold">
+          ✕
+        </button>
+      </div>
+
+      <div class="px-5 py-2.5 bg-white/45 border-b border-white/55 flex flex-wrap gap-2 text-[11px] font-mono-code text-[#5D4351]">
+        <span class="px-2.5 py-0.5 rounded-full bg-[#FEF9C3]/85 border border-white">Cipher: AES-256-GCM</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-[#FCE7F3]/85 border border-white">KDF: PBKDF2-SHA256 (100k)</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-white/80 border border-white">IV: 96-bit Random</span>
+        <span id="inspectorRoomPath" class="px-2.5 py-0.5 rounded-full bg-white/80 border border-white truncate max-w-[240px]">Path: rooms/—/messages</span>
+      </div>
+
+      <div id="inspectorList" class="flex-1 overflow-y-auto glass-scroll p-4 space-y-3 text-xs">
+        <div class="text-center text-[#8E707F] py-8">
+          Send or receive a message to inspect its live AES-256-GCM ciphertext and erasure status.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       CUSTOM CONFIRMATION MODAL (NO BROWSER alert() / confirm())
+       ============================================================ -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#3D2C35]/25 backdrop-blur-sm">
+    <div class="liquid-glass-strong w-full max-w-sm rounded-[2rem] p-6 text-center">
+      <div class="text-2xl mb-2">🧹✨</div>
+      <h3 id="confirmTitle" class="text-base font-bold text-[#3D2C35]">Confirm Action</h3>
+      <p id="confirmMessage" class="text-xs text-[#7A5C6B] mt-1.5 leading-relaxed">
+        Are you sure?
+      </p>
+      <div class="flex items-center justify-center gap-2.5 mt-5">
+        <button id="confirmCancelBtn" type="button" class="flex-1 py-2.5 px-4 rounded-full liquid-pill-btn text-xs font-semibold text-[#5D4351]">
+          Cancel
+        </button>
+        <button id="confirmOkBtn" type="button" class="flex-1 py-2.5 px-4 rounded-full liquid-btn-primary text-xs font-semibold text-[#3D2C35]">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       FLOATING TOAST NOTIFICATION
+       ============================================================ -->
+  <div id="toast" class="pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 z-50 opacity-0 -translate-y-2 transition-all duration-250">
+    <div id="toastInner" class="liquid-glass-strong px-4 py-2 rounded-full text-xs font-semibold text-[#3D2C35] shadow-lg">
+      Copied!
+    </div>
+  </div>
+
+  <!-- ============================================================
+       APPLICATION LOGIC — GOOGLE AUTH + WEB CRYPTO E2E + FIRESTORE
+       ============================================================ -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      setDoc,
+      deleteDoc,
+      getDocs,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* ============================================================
+       CONFIG SECTION — PASTE YOUR FIREBASE CREDENTIALS HERE
+       ============================================================ */
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.firebasestorage.app",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    /* ------------------------------------------------------------
+       1. RUNTIME CONFIG DETECTION (FIREBASE VS LOCAL PREVIEW MODE)
+       ------------------------------------------------------------ */
+    function resolveFirebaseConfig() {
+      // Support hosted environment injection if present
+      if (typeof __firebase_config !== "undefined" && __firebase_config) {
+        try {
+          const parsed = typeof __firebase_config === "string"
+            ? JSON.parse(__firebase_config)
+            : __firebase_config;
+          if (parsed && parsed.apiKey && parsed.apiKey !== "YOUR_API_KEY") {
+            return parsed;
+          }
+        } catch (_) {}
+      }
+      if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+        return firebaseConfig;
+      }
+      return null;
+    }
+
+    /* ------------------------------------------------------------
+       2. STATE (STRICTLY IN-MEMORY RAM ONLY — NO LOCALSTORAGE)
+       ------------------------------------------------------------ */
+    let app = null;
+    let auth = null;
+    let db = null;
+    let googleProvider = null;
+
+    const state = {
+      mode: "loading", // "firebase" | "demo"
+      user: null, // { uid, displayName, email, photoURL }
+      displayName: "",
+      roomCode: "",
+      roomId: "", // Normalized room ID used in rooms/{roomId}
+      cryptoKey: null,
+      readModeSeconds: 6,
+      isWindowActive: document.visibilityState === "visible" && document.hasFocus(),
+
+      renderedMessages: new Map(), // docId -> { docId, rowEl, isSelf }
+      incomingTimers: new Map(),   // docId -> { ... }
+      wireLogs: [],
+
+      unsubMessages: null,
+      unsubPresence: null,
+      heartbeatInterval: null,
+      typingTimeout: null,
+      rafId: null,
+      lastFrameTime: 0,
+
+      // Demo BroadcastChannel for instant two-tab testing without Firebase
+      demoChannel: null,
+      demoStore: new Map(), // docId -> docData
+      demoPresence: new Map(),
+
+      isTyping: false,
+      partnerName: "Partner",
+      partnerOnline: false,
+      partnerTyping: false,
+      pendingConfirmAction: null
+    };
+
+    /* ------------------------------------------------------------
+       3. DOM REFERENCES
+       ------------------------------------------------------------ */
+    const authView = document.getElementById("authView");
+    const entryView = document.getElementById("entryView");
+    const chatView = document.getElementById("chatView");
+
+    const relayStatusDot = document.getElementById("relayStatusDot");
+    const relayStatusText = document.getElementById("relayStatusText");
+    const googleSignInBtn = document.getElementById("googleSignInBtn");
+    const googleSignInBtnText = document.getElementById("googleSignInBtnText");
+    const demoAuthBox = document.getElementById("demoAuthBox");
+    const demoLoginBtns = document.querySelectorAll(".demo-login-btn");
+
+    const entryUserAvatar = document.getElementById("entryUserAvatar");
+    const entryUserName = document.getElementById("entryUserName");
+    const entryUserEmail = document.getElementById("entryUserEmail");
+    const entrySignOutBtn = document.getElementById("entrySignOutBtn");
+    const whitelistReminderBanner = document.getElementById("whitelistReminderBanner");
+
+    const entryForm = document.getElementById("entryForm");
+    const displayNameInput = document.getElementById("displayNameInput");
+    const roomCodeInput = document.getElementById("roomCodeInput");
+    const passphraseInput = document.getElementById("passphraseInput");
+    const generateRoomBtn = document.getElementById("generateRoomBtn");
+    const copyRoomBtn = document.getElementById("copyRoomBtn");
+    const togglePassBtn = document.getElementById("togglePassBtn");
+    const eyeOpenIcon = document.getElementById("eyeOpenIcon");
+    const eyeClosedIcon = document.getElementById("eyeClosedIcon");
+    const enterRoomBtn = document.getElementById("enterRoomBtn");
+
+    const headerUserAvatar = document.getElementById("headerUserAvatar");
+    const headerRoomName = document.getElementById("headerRoomName");
+    const copyRoomHeaderBtn = document.getElementById("copyRoomHeaderBtn");
+    const partnerDot = document.getElementById("partnerDot");
+    const partnerStatusText = document.getElementById("partnerStatusText");
+    const verifyE2EBtn = document.getElementById("verifyE2EBtn");
+    const wipeChatBtn = document.getElementById("wipeChatBtn");
+    const leaveRoomBtn = document.getElementById("leaveRoomBtn");
+    const headerSignOutBtn = document.getElementById("headerSignOutBtn");
+    const readModeButtons = document.querySelectorAll(".readmode-opt");
+
+    const unreadBar = document.getElementById("unreadBar");
+    const unreadCountBadge = document.getElementById("unreadCountBadge");
+    const markAllReadBtn = document.getElementById("markAllReadBtn");
+    const messagesContainer = document.getElementById("messagesContainer");
+    const emptyNotice = document.getElementById("emptyNotice");
+    const typingIndicator = document.getElementById("typingIndicator");
+    const typingName = document.getElementById("typingName");
+    const messageForm = document.getElementById("messageForm");
+    const messageInput = document.getElementById("messageInput");
+    const emojiButtons = document.querySelectorAll(".emoji-btn");
+
+    const e2eInspectorModal = document.getElementById("e2eInspectorModal");
+    const closeInspectorBtn = document.getElementById("closeInspectorBtn");
+    const inspectorList = document.getElementById("inspectorList");
+    const inspectorRoomPath = document.getElementById("inspectorRoomPath");
+
+    const confirmModal = document.getElementById("confirmModal");
+    const confirmTitle = document.getElementById("confirmTitle");
+    const confirmMessage = document.getElementById("confirmMessage");
+    const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+    const confirmOkBtn = document.getElementById("confirmOkBtn");
+
+    const toastEl = document.getElementById("toast");
+    const toastInner = document.getElementById("toastInner");
+    let toastTimer = null;
+
+    /* ------------------------------------------------------------
+       4. UI HELPERS
+       ------------------------------------------------------------ */
+    function showView(viewName) {
+      authView.classList.toggle("hidden", viewName !== "auth");
+      entryView.classList.toggle("hidden", viewName !== "entry");
+      chatView.classList.toggle("hidden", viewName !== "chat");
+    }
+
+    function showToast(msg) {
+      toastInner.textContent = msg;
+      toastEl.classList.remove("opacity-0", "-translate-y-2");
+      toastEl.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add("opacity-0", "-translate-y-2");
+        toastEl.classList.remove("opacity-100", "translate-y-0");
+      }, 2400);
+    }
+
+    function copyTextSafe(text) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Room code copied ✨");
+      } catch (_) {
+        showToast("Unable to copy automatically");
+      }
+    }
+
+    function generateRomanticRoomCode() {
+      const wordsA = ["PETAL", "LUMEN", "ROSE", "HONEY", "BLOOM", "SUNNY", "PEARL", "VELVET"];
+      const wordsB = ["GLOW", "STAR", "DAWN", "MIST", "SILK", "MOON", "GOLD", "BLUSH"];
+      const a = wordsA[Math.floor(Math.random() * wordsA.length)];
+      const b = wordsB[Math.floor(Math.random() * wordsB.length)];
+      const num = Math.floor(1000 + Math.random() * 9000);
+      return `${a}-${b}-${num}`;
+    }
+
+    function getFallbackAvatar(name) {
+      const initial = encodeURIComponent((name || "L").charAt(0).toUpperCase());
+      return `https://placehold.co/96x96/FCE7F3/3D2C35?text=${initial}`;
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      confirmTitle.textContent = title;
+      confirmMessage.textContent = message;
+      state.pendingConfirmAction = onConfirm;
+      confirmModal.classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      confirmModal.classList.add("hidden");
+      state.pendingConfirmAction = null;
+    }
+
+    function syncEmptyAndUnreadUI() {
+      const incomingCount = state.incomingTimers.size;
+      if (incomingCount > 0) {
+        unreadBar.classList.remove("hidden");
+        unreadCountBadge.textContent = `${incomingCount} unread`;
+      } else {
+        unreadBar.classList.add("hidden");
+      }
+
+      if (state.renderedMessages.size === 0) {
+        emptyNotice.classList.remove("hidden");
+      } else {
+        emptyNotice.classList.add("hidden");
+      }
+    }
+
+    function formatTime(ts) {
+      return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* ------------------------------------------------------------
+       5. WEB CRYPTO API — CLIENT-SIDE E2E ENCRYPTION (AES-256-GCM)
+       ------------------------------------------------------------ */
+    const textEncoder = new TextEncoder();
+    const textDecoder = new TextDecoder();
+
+    function uint8ToBase64(bytes) {
+      let binary = "";
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function base64ToUint8(base64) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    async function deriveRoomKey(passphrase, normalizedRoomCode) {
+      const baseKey = await window.crypto.subtle.importKey(
+        "raw",
+        textEncoder.encode(passphrase),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+      );
+
+      return window.crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt: textEncoder.encode(normalizedRoomCode),
+          iterations: 100000,
+          hash: "SHA-256"
+        },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptString(plaintext, cryptoKey) {
+      const iv = window.crypto.getRandomValues(new Uint8Array(12));
+      const cipherBuffer = await window.crypto.subtle.encrypt(
+        { name: "AES-GCM", iv },
+        cryptoKey,
+        textEncoder.encode(plaintext)
+      );
+      return {
+        ciphertext: uint8ToBase64(new Uint8Array(cipherBuffer)),
+        iv: uint8ToBase64(iv)
+      };
+    }
+
+    async function decryptString(ciphertextB64, ivB64, cryptoKey) {
+      const iv = base64ToUint8(ivB64);
+      const cipherBytes = base64ToUint8(ciphertextB64);
+      const plainBuffer = await window.crypto.subtle.decrypt(
+        { name: "AES-GCM", iv },
+        cryptoKey,
+        cipherBytes
+      );
+      return textDecoder.decode(plainBuffer);
+    }
+
+    /* ------------------------------------------------------------
+       6. AUTHENTICATION (GOOGLE SIGN-IN + DEMO FALLBACK)
+       ------------------------------------------------------------ */
+    function handleSignedInUser(userObj) {
+      state.user = userObj;
+
+      // Populate profile UI
+      const avatarUrl = userObj.photoURL || getFallbackAvatar(userObj.displayName);
+      entryUserAvatar.src = avatarUrl;
+      entryUserAvatar.onerror = () => { entryUserAvatar.src = getFallbackAvatar(userObj.displayName); };
+      headerUserAvatar.src = avatarUrl;
+      headerUserAvatar.onerror = () => { headerUserAvatar.src = getFallbackAvatar(userObj.displayName); };
+
+      entryUserName.textContent = userObj.displayName || "Authorized User";
+      entryUserEmail.textContent = userObj.email || "";
+      displayNameInput.value = userObj.displayName || "";
+
+      showView("entry");
+    }
+
+    async function performSignOut() {
+      await leaveRoom(false);
+      state.user = null;
+
+      if (state.mode === "firebase" && auth) {
+        try {
+          await signOut(auth);
+        } catch (err) {
+          console.error("Sign out error:", err);
+        }
+      }
+      showView("auth");
+      showToast("Signed out safely");
+    }
+
+    function initRelay() {
+      const resolvedConfig = resolveFirebaseConfig();
+
+      if (resolvedConfig) {
+        try {
+          app = initializeApp(resolvedConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+          googleProvider = new GoogleAuthProvider();
+          googleProvider.setCustomParameters({ prompt: "select_account" });
+          state.mode = "firebase";
+
+          relayStatusDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+          relayStatusText.textContent = "Firebase Auth & Firestore connected";
+
+          onAuthStateChanged(auth, (fbUser) => {
+            if (fbUser) {
+              handleSignedInUser({
+                uid: fbUser.uid,
+                displayName: fbUser.displayName || fbUser.email?.split("@")[0] || "You",
+                email: fbUser.email || "",
+                photoURL: fbUser.photoURL || ""
+              });
+            } else {
+              state.user = null;
+              showView("auth");
+            }
+          });
+          return;
+        } catch (err) {
+          console.error("Firebase init failed, falling back to local preview:", err);
+        }
+      }
+
+      // Seamless Local Preview Fallback Mode (works across 2 browser tabs via BroadcastChannel)
+      state.mode = "demo";
+      relayStatusDot.className = "w-2 h-2 rounded-full bg-amber-400";
+      relayStatusText.textContent = "Local Preview Mode (add firebaseConfig for live cloud)";
+      googleSignInBtnText.textContent = "Continue with Demo Google Sign-In";
+      demoAuthBox.classList.remove("hidden");
+      showView("auth");
+    }
+
+    /* ------------------------------------------------------------
+       7. FIRESTORE PATH HELPERS (MATCHES LOCKED-DOWN RULES)
+       ------------------------------------------------------------ */
+    function getRoomMessagesCol() {
+      return collection(db, "rooms", state.roomId, "messages");
+    }
+
+    function getRoomMessageDoc(docId) {
+      return doc(db, "rooms", state.roomId, "messages", docId);
+    }
+
+    function getRoomPresenceCol() {
+      return collection(db, "rooms", state.roomId, "presence");
+    }
+
+    function getRoomPresenceDoc(uid) {
+      return doc(db, "rooms", state.roomId, "presence", uid);
+    }
+
+    /* ------------------------------------------------------------
+       8. VERIFY E2E WIRE INSPECTOR
+       ------------------------------------------------------------ */
+    function addWireLog(entry) {
+      if (state.wireLogs.some((item) => item.docId === entry.docId)) return;
+      state.wireLogs.unshift(entry);
+      if (state.wireLogs.length > 40) state.wireLogs.pop();
+      renderInspector();
+    }
+
+    function updateWireLogStatus(docId, statusLabel) {
+      const found = state.wireLogs.find((item) => item.docId === docId);
+      if (found) {
+        found.status = statusLabel;
+        renderInspector();
+      }
+    }
+
+    function renderInspector() {
+      if (state.wireLogs.length === 0) {
+        inspectorList.innerHTML = `
+          <div class="text-center text-[#8E707F] py-8">
+            Send or receive a message to inspect its live AES-256-GCM ciphertext and erasure status.
+          </div>
+        `;
+        return;
+      }
+
+      inspectorList.innerHTML = "";
+      state.wireLogs.forEach((log) => {
+        const card = document.createElement("div");
+        card.className = "rounded-2xl p-3.5 bg-white/65 border border-white/85 space-y-1.5 shadow-sm";
+        const dirBadge = log.direction === "OUT"
+          ? `<span class="px-2 py-0.5 rounded-full bg-[#FEF9C3] text-[#6B5416] font-semibold text-[10px]">OUTBOUND</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-[#FCE7F3] text-[#8B3A62] font-semibold text-[10px]">INBOUND</span>`;
+
+        const isErased = log.status.includes("Erased");
+        const statusClass = isErased
+          ? "text-emerald-700 bg-emerald-50/90 border-emerald-200/80"
+          : "text-[#6B5416] bg-[#FEF9C3]/75 border-white";
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              ${dirBadge}
+              <span class="font-mono-code text-[10px] text-[#7A5C6B]">Doc: ${escapeHtml(log.docId)}</span>
+            </div>
+            <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full border ${statusClass}">${escapeHtml(log.status)}</span>
+          </div>
+          <div class="font-mono-code text-[11px] bg-white/75 rounded-xl p-2.5 break-all text-[#3D2C35] border border-white/85">
+            <div><span class="text-[#9E7F8F]">ciphertext:</span> ${escapeHtml(log.ciphertext)}</div>
+            <div class="mt-1"><span class="text-[#9E7F8F]">iv (96-bit):</span> ${escapeHtml(log.iv)}</div>
+            <div class="mt-1"><span class="text-[#9E7F8F]">senderUid:</span> ${escapeHtml(log.senderUid)}</div>
+          </div>
+        `;
+        inspectorList.appendChild(card);
+      });
+    }
+
+    /* ------------------------------------------------------------
+       9. SMART READ-DETECTION & DISAPPEAR-AFTER-READING ENGINE
+       ------------------------------------------------------------ */
+    function updateWindowActivity() {
+      state.isWindowActive = document.visibilityState === "visible" && document.hasFocus();
+    }
+
+    document.addEventListener("visibilitychange", updateWindowActivity);
+    window.addEventListener("focus", updateWindowActivity);
+    window.addEventListener("blur", updateWindowActivity);
+
+    async function markMessageAsReadAndVanish(docId) {
+      const timerEntry = state.incomingTimers.get(docId);
+      if (timerEntry) {
+        if (timerEntry.isVanishing) return;
+        timerEntry.isVanishing = true;
+      }
+
+      dissolveMessageFromDOM(docId);
+      updateWireLogStatus(docId, "Erased from Firebase ✓");
+
+      if (state.mode === "firebase" && db && state.user) {
+        try {
+          await deleteDoc(getRoomMessageDoc(docId));
+        } catch (err) {
+          console.error("Failed to delete read message:", err);
+        }
+      } else if (state.mode === "demo" && state.demoChannel) {
+        state.demoStore.delete(docId);
+        state.demoChannel.postMessage({ type: "msg_deleted", roomId: state.roomId, docId });
+      }
+    }
+
+    async function markAllIncomingAsRead() {
+      const ids = Array.from(state.incomingTimers.keys());
+      if (ids.length === 0) return;
+      await Promise.all(ids.map((id) => markMessageAsReadAndVanish(id)));
+    }
+
+    function dissolveMessageFromDOM(docId) {
+      const entry = state.renderedMessages.get(docId);
+      state.incomingTimers.delete(docId);
+      state.renderedMessages.delete(docId);
+
+      if (entry && entry.rowEl) {
+        entry.rowEl.classList.remove("animate-spring-in");
+        entry.rowEl.classList.add("animate-dissolve");
+        setTimeout(() => {
+          entry.rowEl.remove();
+          syncEmptyAndUnreadUI();
+        }, 480);
+      } else {
+        syncEmptyAndUnreadUI();
+      }
+    }
+
+    function startReadTimerLoop() {
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+      state.lastFrameTime = performance.now();
+
+      function tick(now) {
+        const dt = Math.min(now - state.lastFrameTime, 100);
+        state.lastFrameTime = now;
+        const modeSec = state.readModeSeconds;
+
+        state.incomingTimers.forEach((t, docId) => {
+          if (t.isVanishing) return;
+
+          if (modeSec === 0) {
+            t.progressTrackEl.classList.add("opacity-0");
+            t.countdownEl.textContent = "Tap to read & vanish";
+            t.pausePillEl.classList.add("hidden");
+            return;
+          }
+
+          t.progressTrackEl.classList.remove("opacity-0");
+          const isPaused = !state.isWindowActive || t.isHovered || t.isPressed;
+
+          if (isPaused) {
+            if (t.isHovered || t.isPressed) t.pausePillEl.classList.remove("hidden");
+          } else {
+            t.pausePillEl.classList.add("hidden");
+            t.elapsedMs += dt;
+          }
+
+          const remainingMs = Math.max(0, t.durationMs - t.elapsedMs);
+          const pct = Math.max(0, (remainingMs / t.durationMs) * 100);
+          t.progressFillEl.style.width = `${pct}%`;
+
+          const remainingSec = Math.ceil(remainingMs / 1000);
+          t.countdownEl.textContent = !state.isWindowActive
+            ? "Waiting for focus..."
+            : `Vanishes in ${remainingSec}s`;
+
+          if (remainingMs <= 0) {
+            markMessageAsReadAndVanish(docId);
+          }
+        });
+
+        state.rafId = requestAnimationFrame(tick);
+      }
+
+      state.rafId = requestAnimationFrame(tick);
+    }
+
+    function stopReadTimerLoop() {
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+    }
+
+    /* ------------------------------------------------------------
+       10. RENDER UNREAD MESSAGE BUBBLES
+       ------------------------------------------------------------ */
+    function renderUnreadMessage({ docId, isSelf, senderName, text, timestamp, isError = false }) {
+      if (state.renderedMessages.has(docId)) return;
+
+      const row = document.createElement("div");
+      row.className = `flex flex-col ${isSelf ? "items-end" : "items-start"} animate-spring-in`;
+
+      const bubble = document.createElement("div");
+      if (isError) {
+        bubble.className = "bubble-error rounded-3xl rounded-tl-md max-w-[85%] sm:max-w-[74%] overflow-hidden";
+      } else if (isSelf) {
+        bubble.className = "bubble-self rounded-3xl rounded-tr-md max-w-[85%] sm:max-w-[74%] overflow-hidden";
+      } else {
+        bubble.className = "bubble-partner rounded-3xl rounded-tl-md max-w-[85%] sm:max-w-[74%] overflow-hidden";
+      }
+
+      const inner = document.createElement("div");
+      inner.className = "px-4 pt-3 pb-2.5";
+
+      const metaTop = document.createElement("div");
+      metaTop.className = "flex items-center justify-between gap-3 mb-1";
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "text-[11px] font-bold text-[#6E4F5E]";
+      nameSpan.textContent = isSelf ? `${senderName} (You)` : senderName;
+      metaTop.appendChild(nameSpan);
+
+      let pausePillEl = null;
+      if (!isSelf) {
+        pausePillEl = document.createElement("span");
+        pausePillEl.className = "hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/75 text-[#8B3A62] border border-white";
+        pausePillEl.textContent = "Paused";
+        metaTop.appendChild(pausePillEl);
+      }
+      inner.appendChild(metaTop);
+
+      const bodyP = document.createElement("p");
+      bodyP.className = isError
+        ? "text-xs font-medium text-[#9F1239]"
+        : "text-sm text-[#3D2C35] whitespace-pre-wrap break-words leading-relaxed";
+      bodyP.textContent = isError ? "🔒 Unable to decrypt — passphrase mismatch" : text;
+      inner.appendChild(bodyP);
+
+      const metaBottom = document.createElement("div");
+      metaBottom.className = "flex flex-wrap items-center justify-between gap-2 mt-2 text-[10px] text-[#8A6B7A]";
+
+      const timeSpan = document.createElement("span");
+      timeSpan.textContent = formatTime(timestamp);
+      metaBottom.appendChild(timeSpan);
+
+      if (isSelf) {
+        const waitBadge = document.createElement("span");
+        waitBadge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/60 border border-white/80 font-semibold text-[#7A5D16]";
+        waitBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 pulse-dot"></span><span>Unread • Waiting for partner</span>`;
+        metaBottom.appendChild(waitBadge);
+        inner.appendChild(metaBottom);
+        bubble.appendChild(inner);
+      } else {
+        const rightControls = document.createElement("div");
+        rightControls.className = "flex items-center gap-2";
+
+        const countdownEl = document.createElement("span");
+        countdownEl.className = "font-medium text-[#8B3A62]";
+        countdownEl.textContent = state.readModeSeconds > 0
+          ? `Vanishes in ${state.readModeSeconds}s`
+          : "Tap to read & vanish";
+
+        const markReadBtn = document.createElement("button");
+        markReadBtn.type = "button";
+        markReadBtn.className = "px-2.5 py-0.5 rounded-full bg-white/75 hover:bg-white text-[#8B3A62] font-semibold border border-white/90 transition shadow-sm";
+        markReadBtn.textContent = "Mark Read ✓";
+        markReadBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          markMessageAsReadAndVanish(docId);
+        });
+
+        rightControls.appendChild(countdownEl);
+        rightControls.appendChild(markReadBtn);
+        metaBottom.appendChild(rightControls);
+
+        const progressTrackEl = document.createElement("div");
+        progressTrackEl.className = `read-progress-track ${state.readModeSeconds === 0 ? "opacity-0" : ""}`;
+        const progressFillEl = document.createElement("div");
+        progressFillEl.className = "read-progress-fill";
+        progressTrackEl.appendChild(progressFillEl);
+
+        inner.appendChild(metaBottom);
+        bubble.appendChild(inner);
+        bubble.appendChild(progressTrackEl);
+
+        const timerRecord = {
+          docId,
+          progressTrackEl,
+          progressFillEl,
+          countdownEl,
+          pausePillEl,
+          elapsedMs: 0,
+          durationMs: (state.readModeSeconds || 6) * 1000,
+          isHovered: false,
+          isPressed: false,
+          isVanishing: false
+        };
+        state.incomingTimers.set(docId, timerRecord);
+
+        bubble.addEventListener("mouseenter", () => { timerRecord.isHovered = true; });
+        bubble.addEventListener("mouseleave", () => { timerRecord.isHovered = false; });
+
+        let pressStartTime = 0;
+        bubble.addEventListener("pointerdown", () => {
+          timerRecord.isPressed = true;
+          pressStartTime = Date.now();
+        });
+        const releasePress = () => { timerRecord.isPressed = false; };
+        bubble.addEventListener("pointerup", releasePress);
+        bubble.addEventListener("pointercancel", releasePress);
+        bubble.addEventListener("pointerleave", releasePress);
+
+        bubble.addEventListener("click", () => {
+          if (Date.now() - pressStartTime < 380) {
+            markMessageAsReadAndVanish(docId);
+          }
+        });
+      }
+
+      row.appendChild(bubble);
+      messagesContainer.appendChild(row);
+      state.renderedMessages.set(docId, { docId, rowEl: row, isSelf });
+
+      syncEmptyAndUnreadUI();
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    /* ------------------------------------------------------------
+       11. PRESENCE & LIVE MESSAGES (FIREBASE + DEMO FALLBACK)
+       ------------------------------------------------------------ */
+    async function publishPresence(isTyping) {
+      if (!state.user || !state.roomId || !state.cryptoKey) return;
+      try {
+        const encryptedName = await encryptString(state.displayName, state.cryptoKey);
+        const payload = {
+          uid: state.user.uid,
+          nameCipher: encryptedName.ciphertext,
+          nameIv: encryptedName.iv,
+          typing: Boolean(isTyping),
+          lastSeen: Date.now()
+        };
+
+        if (state.mode === "firebase" && db) {
+          await setDoc(getRoomPresenceDoc(state.user.uid), payload);
+        } else if (state.mode === "demo" && state.demoChannel) {
+          state.demoChannel.postMessage({ type: "presence", roomId: state.roomId, payload });
+        }
+      } catch (err) {
+        console.error("Presence publish error:", err);
+      }
+    }
+
+    async function removeMyPresence() {
+      if (!state.user || !state.roomId) return;
+      if (state.mode === "firebase" && db) {
+        try {
+          await deleteDoc(getRoomPresenceDoc(state.user.uid));
+        } catch (_) {}
+      } else if (state.mode === "demo" && state.demoChannel) {
+        state.demoChannel.postMessage({ type: "presence_leave", roomId: state.roomId, uid: state.user.uid });
+      }
+    }
+
+    function updatePartnerUI() {
+      if (state.partnerOnline) {
+        partnerDot.className = "w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]";
+        partnerStatusText.textContent = state.partnerTyping
+          ? `${state.partnerName} is typing...`
+          : `${state.partnerName} • Online`;
+      } else {
+        partnerDot.className = "w-2 h-2 rounded-full bg-[#D8B4C4]";
+        partnerStatusText.textContent = "Waiting for partner...";
+      }
+
+      if (state.partnerOnline && state.partnerTyping) {
+        typingName.textContent = `${state.partnerName} is typing`;
+        typingIndicator.classList.remove("hidden");
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      } else {
+        typingIndicator.classList.add("hidden");
+      }
+    }
+
+    async function processIncomingPacket(docId, data) {
+      if (state.renderedMessages.has(docId)) return;
+      const isSelf = data.senderUid === state.user.uid;
+
+      addWireLog({
+        docId,
+        direction: isSelf ? "OUT" : "IN",
+        ciphertext: data.ciphertext,
+        iv: data.iv,
+        senderUid: data.senderUid || "unknown",
+        status: "Unread in Firebase"
+      });
+
+      try {
+        const decryptedJson = await decryptString(data.ciphertext, data.iv, state.cryptoKey);
+        const payload = JSON.parse(decryptedJson);
+
+        renderUnreadMessage({
+          docId,
+          isSelf,
+          senderName: payload.senderName || (isSelf ? state.displayName : "Partner"),
+          text: payload.text || "",
+          timestamp: payload.sentAt || data.createdAt || Date.now(),
+          isError: false
+        });
+      } catch (_) {
+        renderUnreadMessage({
+          docId,
+          isSelf,
+          senderName: "Partner",
+          text: "",
+          timestamp: data.createdAt || Date.now(),
+          isError: true
+        });
+      }
+    }
+
+    function handlePacketRemoved(docId) {
+      const existing = state.renderedMessages.get(docId);
+      if (existing) {
+        const wasMySentMessage = existing.isSelf;
+        dissolveMessageFromDOM(docId);
+        updateWireLogStatus(docId, "Erased from Firebase ✓");
+        if (wasMySentMessage) {
+          showToast("Read & vanished ✨");
+        }
+      }
+    }
+
+    function startRoomListeners() {
+      if (state.mode === "firebase" && db) {
+        // Messages listener: rooms/{roomId}/messages
+        state.unsubMessages = onSnapshot(
+          getRoomMessagesCol(),
+          async (snapshot) => {
+            const addedDocs = [];
+            for (const change of snapshot.docChanges()) {
+              if (change.type === "removed") {
+                handlePacketRemoved(change.doc.id);
+              } else if (change.type === "added") {
+                addedDocs.push({ id: change.doc.id, data: change.doc.data() });
+              }
+            }
+            addedDocs.sort((a, b) => (a.data.createdAt || 0) - (b.data.createdAt || 0));
+            for (const item of addedDocs) {
+              await processIncomingPacket(item.id, item.data);
+            }
+          },
+          (err) => {
+            console.error("Messages snapshot error:", err);
+            showToast("Check Firestore rules or connection");
+          }
+        );
+
+        // Presence listener: rooms/{roomId}/presence
+        state.unsubPresence = onSnapshot(
+          getRoomPresenceCol(),
+          async (snapshot) => {
+            const now = Date.now();
+            let activePartner = null;
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+              if (data.uid !== state.user.uid && now - (data.lastSeen || 0) < 45000) {
+                activePartner = data;
+              }
+            });
+
+            if (activePartner) {
+              state.partnerOnline = true;
+              state.partnerTyping = Boolean(activePartner.typing);
+              if (activePartner.nameCipher && activePartner.nameIv && state.cryptoKey) {
+                try {
+                  state.partnerName = await decryptString(activePartner.nameCipher, activePartner.nameIv, state.cryptoKey);
+                } catch (_) {
+                  state.partnerName = "Partner (Key Mismatch)";
+                }
+              }
+            } else {
+              state.partnerOnline = false;
+              state.partnerTyping = false;
+            }
+            updatePartnerUI();
+          },
+          (err) => console.error("Presence snapshot error:", err)
+        );
+      } else {
+        // Local Preview BroadcastChannel (instant two-tab sync)
+        state.demoChannel = new BroadcastChannel("lumen-petal-demo-relay");
+        state.demoChannel.onmessage = async (event) => {
+          const msg = event.data;
+          if (!msg || msg.roomId !== state.roomId) return;
+
+          if (msg.type === "msg_added") {
+            state.demoStore.set(msg.docId, msg.data);
+            await processIncomingPacket(msg.docId, msg.data);
+          } else if (msg.type === "msg_deleted") {
+            state.demoStore.delete(msg.docId);
+            handlePacketRemoved(msg.docId);
+          } else if (msg.type === "presence" && msg.payload.uid !== state.user.uid) {
+            state.partnerOnline = true;
+            state.partnerTyping = Boolean(msg.payload.typing);
+            try {
+              state.partnerName = await decryptString(msg.payload.nameCipher, msg.payload.nameIv, state.cryptoKey);
+            } catch (_) {
+              state.partnerName = "Partner";
+            }
+            updatePartnerUI();
+          } else if (msg.type === "presence_leave" && msg.uid !== state.user.uid) {
+            state.partnerOnline = false;
+            state.partnerTyping = false;
+            updatePartnerUI();
+          }
+        };
+      }
+
+      publishPresence(false);
+      state.heartbeatInterval = setInterval(() => publishPresence(state.isTyping), 15000);
+    }
+
+    /* ------------------------------------------------------------
+       12. SEND ENCRYPTED MESSAGE
+       ------------------------------------------------------------ */
+    async function sendEncryptedMessage(text) {
+      if (!state.user || !state.cryptoKey || !text.trim()) return;
+      const cleanText = text.trim();
+      const timestamp = Date.now();
+
+      // Sending a reply immediately vanishes any incoming unread messages
+      if (state.incomingTimers.size > 0) {
+        markAllIncomingAsRead();
+      }
+
+      try {
+        const payloadString = JSON.stringify({
+          text: cleanText,
+          senderName: state.displayName,
+          sentAt: timestamp
+        });
+        const { ciphertext, iv } = await encryptString(payloadString, state.cryptoKey);
+
+        const packet = {
+          ciphertext,
+          iv,
+          senderUid: state.user.uid,
+          createdAt: timestamp
+        };
+
+        let docId = "";
+        if (state.mode === "firebase" && db) {
+          const docRef = await addDoc(getRoomMessagesCol(), packet);
+          docId = docRef.id;
+        } else {
+          docId = `demo_${crypto.randomUUID().slice(0, 12)}`;
+          state.demoStore.set(docId, packet);
+          if (state.demoChannel) {
+            state.demoChannel.postMessage({ type: "msg_added", roomId: state.roomId, docId, data: packet });
+          }
+        }
+
+        addWireLog({
+          docId,
+          direction: "OUT",
+          ciphertext,
+          iv,
+          senderUid: state.user.uid,
+          status: "Unread in Firebase"
+        });
+
+        renderUnreadMessage({
+          docId,
+          isSelf: true,
+          senderName: state.displayName,
+          text: cleanText,
+          timestamp,
+          isError: false
+        });
+      } catch (err) {
+        console.error("Send encrypted message error:", err);
+        showToast("Failed to send encrypted message");
+      }
+    }
+
+    /* ------------------------------------------------------------
+       13. WIPE ROOM & LEAVE SANCTUARY
+       ------------------------------------------------------------ */
+    async function wipeRoomAndPurgeAll() {
+      const allIds = Array.from(state.renderedMessages.keys());
+      allIds.forEach((id) => {
+        dissolveMessageFromDOM(id);
+        updateWireLogStatus(id, "Erased from Firebase ✓");
+      });
+
+      if (state.mode === "firebase" && db && state.roomId) {
+        try {
+          const snap = await getDocs(getRoomMessagesCol());
+          const deletions = [];
+          snap.forEach((d) => deletions.push(deleteDoc(getRoomMessageDoc(d.id))));
+          await Promise.all(deletions);
+          showToast("Room wiped & purged ✨");
+        } catch (err) {
+          console.error("Wipe room error:", err);
+          showToast("Screen cleared");
+        }
+      } else if (state.mode === "demo" && state.demoChannel) {
+        allIds.forEach((docId) => {
+          state.demoStore.delete(docId);
+          state.demoChannel.postMessage({ type: "msg_deleted", roomId: state.roomId, docId });
+        });
+        showToast("Room wiped ✨");
+      }
+    }
+
+    async function leaveRoom(returnToEntry = true) {
+      stopReadTimerLoop();
+      if (state.unsubMessages) { state.unsubMessages(); state.unsubMessages = null; }
+      if (state.unsubPresence) { state.unsubPresence(); state.unsubPresence = null; }
+      if (state.heartbeatInterval) { clearInterval(state.heartbeatInterval); state.heartbeatInterval = null; }
+      await removeMyPresence();
+      if (state.demoChannel) { state.demoChannel.close(); state.demoChannel = null; }
+
+      state.cryptoKey = null;
+      state.roomCode = "";
+      state.roomId = "";
+      state.renderedMessages.forEach((entry) => entry.rowEl.remove());
+      state.renderedMessages.clear();
+      state.incomingTimers.clear();
+      state.wireLogs = [];
+      state.partnerOnline = false;
+      state.partnerTyping = false;
+
+      passphraseInput.value = "";
+      messageInput.value = "";
+      syncEmptyAndUnreadUI();
+
+      if (returnToEntry && state.user) {
+        showView("entry");
+        showToast("Left sanctuary • Key cleared");
+      }
+    }
+
+    /* ------------------------------------------------------------
+       14. EVENT LISTENERS
+       ------------------------------------------------------------ */
+    // Google Sign-In Button
+    googleSignInBtn.addEventListener("click", async () => {
+      if (state.mode === "firebase" && auth && googleProvider) {
+        try {
+          await signInWithPopup(auth, googleProvider);
+        } catch (err) {
+          console.error("Google Sign-In error:", err);
+          showToast("Sign-in cancelled or blocked");
+        }
+      } else {
+        // Default demo sign-in
+        handleSignedInUser({
+          uid: "demo-uid-you",
+          displayName: "You",
+          email: "you@gmail.com",
+          photoURL: ""
+        });
+      }
+    });
+
+    // Demo Profile Buttons (Local Preview Mode)
+    demoLoginBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const who = btn.dataset.demoUser;
+        if (who === "partnerA") {
+          handleSignedInUser({
+            uid: "demo-uid-you",
+            displayName: "You",
+            email: "you@gmail.com",
+            photoURL: ""
+          });
+        } else {
+          handleSignedInUser({
+            uid: "demo-uid-partner",
+            displayName: "Partner",
+            email: "partner@gmail.com",
+            photoURL: ""
+          });
+        }
+      });
+    });
+
+    restrictedSignOutBtn.addEventListener("click", performSignOut);
+    entrySignOutBtn.addEventListener("click", performSignOut);
+    headerSignOutBtn.addEventListener("click", () => {
+      openConfirmModal(
+        "Sign Out?",
+        "This will leave the room, clear your local encryption key, and sign you out of Google.",
+        performSignOut
+      );
+    });
+
+    generateRoomBtn.addEventListener("click", () => {
+      roomCodeInput.value = generateRomanticRoomCode();
+      showToast("Fresh room code generated ✨");
+    });
+
+    copyRoomBtn.addEventListener("click", () => {
+      const code = roomCodeInput.value.trim().toUpperCase();
+      if (!code) { showToast("Enter or generate a room code first"); return; }
+      copyTextSafe(code);
+    });
+
+    copyRoomHeaderBtn.addEventListener("click", () => {
+      if (state.roomCode) copyTextSafe(state.roomCode);
+    });
+
+    togglePassBtn.addEventListener("click", () => {
+      const isHidden = passphraseInput.type === "password";
+      passphraseInput.type = isHidden ? "text" : "password";
+      eyeOpenIcon.classList.toggle("hidden", isHidden);
+      eyeClosedIcon.classList.toggle("hidden", !isHidden);
+    });
+
+    // Enter Room
+    entryForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.user) return;
+
+      const name = displayNameInput.value.trim();
+      const rawRoom = roomCodeInput.value.trim().toUpperCase();
+      const passphrase = passphraseInput.value;
+
+      if (!name || rawRoom.length < 6 || passphrase.length < 4) {
+        showToast("Room code must be 6+ chars & passphrase 4+ chars");
+        return;
+      }
+
+      enterRoomBtn.disabled = true;
+      enterRoomBtn.textContent = "Deriving AES-256 Key...";
+
+      try {
+        state.displayName = name;
+        state.roomCode = rawRoom;
+        state.roomId = rawRoom.replace(/[^A-Z0-9_-]/g, "");
+        state.cryptoKey = await deriveRoomKey(passphrase, state.roomCode);
+        passphraseInput.value = "";
+
+        headerRoomName.textContent = state.roomCode;
+        inspectorRoomPath.textContent = `Path: rooms/${state.roomId}/messages`;
+
+        showView("chat");
+        updateWindowActivity();
+        startReadTimerLoop();
+        startRoomListeners();
+        renderInspector();
+        syncEmptyAndUnreadUI();
+
+        setTimeout(() => messageInput.focus(), 120);
+      } catch (err) {
+        console.error("Key derivation error:", err);
+        showToast("Crypto initialization failed");
+      } finally {
+        enterRoomBtn.disabled = false;
+        enterRoomBtn.innerHTML = `
+          <span>Unlock &amp; Enter Sanctuary</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        `;
+      }
+    });
+
+    // Send Message
+    messageForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = messageInput.value;
+      if (!text.trim()) return;
+
+      messageInput.value = "";
+      if (state.isTyping) {
+        state.isTyping = false;
+        clearTimeout(state.typingTimeout);
+        publishPresence(false);
+      }
+      await sendEncryptedMessage(text);
+    });
+
+    // Typing Indicator
+    messageInput.addEventListener("input", () => {
+      if (!state.isTyping && messageInput.value.trim().length > 0) {
+        state.isTyping = true;
+        publishPresence(true);
+      }
+      clearTimeout(state.typingTimeout);
+      state.typingTimeout = setTimeout(() => {
+        if (state.isTyping) {
+          state.isTyping = false;
+          publishPresence(false);
+        }
+      }, 2400);
+    });
+
+    // Quick Emojis
+    emojiButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        messageInput.value += btn.dataset.emoji;
+        messageInput.focus();
+      });
+    });
+
+    // Read Mode Selector
+    readModeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sec = Number(btn.dataset.readmode);
+        state.readModeSeconds = sec;
+
+        readModeButtons.forEach((b) => {
+          b.classList.remove("bg-white/95", "text-[#3D2C35]", "shadow-sm");
+          b.classList.add("text-[#7A5C6B]");
+        });
+        btn.classList.add("bg-white/95", "text-[#3D2C35]", "shadow-sm");
+        btn.classList.remove("text-[#7A5C6B]");
+
+        if (sec > 0) {
+          state.incomingTimers.forEach((t) => {
+            t.durationMs = sec * 1000;
+            if (t.elapsedMs >= t.durationMs) t.elapsedMs = Math.max(0, t.durationMs - 1500);
+          });
+        }
+
+        showToast(sec === 0 ? "Tap Only — stays until tapped or replied" : `Auto-vanish ${sec}s after viewing`);
+      });
+    });
+
+    markAllReadBtn.addEventListener("click", () => markAllIncomingAsRead());
+
+    verifyE2EBtn.addEventListener("click", () => {
+      renderInspector();
+      e2eInspectorModal.classList.remove("hidden");
+    });
+
+    closeInspectorBtn.addEventListener("click", () => e2eInspectorModal.classList.add("hidden"));
+    e2eInspectorModal.addEventListener("click", (e) => {
+      if (e.target === e2eInspectorModal) e2eInspectorModal.classList.add("hidden");
+    });
+
+    wipeChatBtn.addEventListener("click", () => {
+      openConfirmModal(
+        "Wipe Room?",
+        "This immediately dissolves all unread messages on screen and purges every unread packet for this room from Firebase.",
+        wipeRoomAndPurgeAll
+      );
+    });
+
+    leaveRoomBtn.addEventListener("click", () => {
+      openConfirmModal(
+        "Leave Private Sanctuary?",
+        "Your encryption key and local session will be cleared immediately.",
+        () => leaveRoom(true)
+      );
+    });
+
+    confirmCancelBtn.addEventListener("click", closeConfirmModal);
+    confirmOkBtn.addEventListener("click", async () => {
+      const fn = state.pendingConfirmAction;
+      closeConfirmModal();
+      if (fn) await fn();
+    });
+    confirmModal.addEventListener("click", (e) => {
+      if (e.target === confirmModal) closeConfirmModal();
+    });
+
+    window.addEventListener("beforeunload", () => removeMyPresence());
+
+    // Boot
+    roomCodeInput.value = generateRomanticRoomCode();
+    initRelay();
+  </script>
+</body>
+</html>
+```
